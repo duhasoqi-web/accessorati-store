@@ -12,3 +12,10 @@
 .editorial .lx-info h3 button,.editorial .lx-heading h2,.editorial .lx-price,.editorial .lx-cat,.jasmine-prices{color:var(--wine)}
 .jasmine-discount{color:#614225;background:#f7e1b6}
 .lx-footer .zena-brand-logo,.login-decoration img{background:#fffdf8;border-radius:12px}
+
+/* Zena surfaces use warm paper, honey and olive. */
+.editorial .lx-worlds,.jasmine-promos{background:var(--ivory)}
+.editorial .lx-tabs button.is-active,.editorial .lx-cta:hover,.editorial .lx-add:hover:not(:disabled),.primary:hover:not(:disabled){background:#244438;color:#fffdf6;border-color:#244438}
+.editorial .lx-heart.saved,.editorial .lx-flag,.jasmine-promo-grid a{background:#f7e1b6;color:#614225}
+.editorial .lx-heading p,.editorial .lx-info,.editorial .lx-ghost{color:var(--wine)}
+.overlay{background:#34261ca6}

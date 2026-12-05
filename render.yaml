@@ -18,3 +18,5 @@ services:
         sync: false
       - key: Admin__RequireMfa
         value: "true"
+      - key: Zena__SupabaseUrl
+        sync: false
