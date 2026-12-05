@@ -10,10 +10,20 @@ const PHONE='+970594954420';
 function Instagram({size=20}){return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/></svg>}
 const Gem=()=><svg className="gem" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l5 5-5 5-5-5z" fill="currentColor"/></svg>;
 
-export default function StoreEditorial({data,error,load,products,cats,settings,visible,category,selectCat,setCategory,search,setSearch,sort,setSort,favorites,fav,count,openCart,setPolicy,setDetail,add}){
+export default function StoreEditorial({data,error,load,products,cats,settings,visible,category,selectCat,setCategory,search,setSearch,sort,setSort,favorites,fav,cart,count,openCart,setPolicy,setDetail,add}){
  const footer=data?.settings?.footer||{};
  const instagram=footer.instagram||'https://www.instagram.com/jasmin.store.12/';
  const creditPhone=footer.credit_phone||PHONE;
+ const [browseByCategory,setBrowseByCategory]=React.useState(true);
+ const hasOffers=products.some(product=>product.original_price>product.price);
+ function renderProducts(items){return <div className="lx-products">{items.map(p=><article className="lx-product" key={p.id}>
+     <div className="lx-piece"><button className={'lx-heart '+(favorites.includes(p.id)?'saved':'')} aria-label={favorites.includes(p.id)?'إزالة من المفضلة':'إضافة للمفضلة'} aria-pressed={favorites.includes(p.id)} onClick={()=>fav(p.id)}><Heart size={18}/></button><button className="lx-piece-img" onClick={()=>setDetail(p)} aria-label={'عرض تفاصيل '+p.name}><img src={p.image_url} alt={p.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src='/art/jasmine-hero.jpg'}}/></button>{p.is_demo&&<span className="lx-flag">قطعة توضيحية</span>}{p.stock<1&&<span className="lx-flag sold">غير متوفر</span>}</div>
+     <div className="lx-info"><span className="lx-cat">{cats.find(c=>c.id===p.category_id)?.name}</span><h3><button onClick={()=>setDetail(p)}>{p.name}</button></h3><div className="jasmine-prices"><span className="lx-price">{money(p.price)}</span>{p.original_price>p.price&&<><del>{money(p.original_price)}</del><span className="jasmine-discount">خصم {Math.max(1,Math.floor((p.original_price-p.price)*100/p.original_price))}%</span></>}</div><button className="lx-add" disabled={p.stock<1} onClick={()=>add(p)}><span>{p.stock<1?'نفدت الكمية':cart[p.id]?'أضيفي المزيد · '+cart[p.id]+' بالحقيبة':'أضيفي إلى الحقيبة'}</span><Plus size={16}/></button></div>
+    </article>)}</div>;}
+ const grouped=category==='all'&&sort==='new'&&!search.trim()&&browseByCategory;
+ const sections=cats.map(item=>({id:item.id,name:item.name,items:visible.filter(product=>product.category_id===item.id)}));
+ const uncategorized=visible.filter(product=>!cats.some(item=>item.id===product.category_id));
+ if(uncategorized.length)sections.push({id:null,name:'قطع أخرى',items:uncategorized});
  const instagramLabel=instagram ? '@'+new URL(instagram).pathname.split('/').filter(Boolean)[0] : '';
  return <div className="editorial">
   <div className="lx-topline"><span>شنط لكل إطلالة</span>{instagram&&<a href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={14}/><span dir="ltr">{instagramLabel}</span></a>}</div>
@@ -38,15 +48,15 @@ export default function StoreEditorial({data,error,load,products,cats,settings,v
     <div className="lx-arches">{cats.map(c=><button key={c.id} onClick={()=>selectCat(c.id)} className="lx-world"><span className="world-arch"><CategoryImage category={c}/></span><strong>{c.name}</strong></button>)}</div>
    </section>
    <section id="shop" className="lx-shop" aria-labelledby="collection-title">
-    <div className="lx-heading center"><h2 id="collection-title">{category==='favorites'?'قطع أحببتِها':'المجموعة'}</h2><p>{visible.length} قطعة مختارة</p></div>
-    <div className="lx-filters"><div className="lx-tabs"><button className={category==='all'?'is-active':''} onClick={()=>setCategory('all')}>كل القطع</button>{cats.map(c=><button className={category===c.id?'is-active':''} key={c.id} onClick={()=>setCategory(c.id)}>{c.name}</button>)}</div><div className="lx-tools"><label className="lx-search"><Search size={16}/><input placeholder="ابحثي عن قطعتك" value={search} onChange={e=>setSearch(e.target.value)} aria-label="البحث في المنتجات"/></label><select aria-label="ترتيب المنتجات" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">الأحدث</option><option value="low">السعر: الأقل أولًا</option><option value="high">السعر: الأعلى أولًا</option></select></div></div>
+    <div className="lx-heading center"><h2 id="collection-title">{category==='offers'?'العروض والخصومات':category==='favorites'?'قطع أحببتِها':'المجموعة'}</h2><p>{visible.length} قطعة مختارة</p></div>
+    <div className="lx-filters"><div className="lx-tabs"><button className={category==='all'?'is-active':''} onClick={()=>{setBrowseByCategory(false);setCategory('all')}}>كل القطع</button>{hasOffers&&<button className={category==='offers'?'is-active':''} onClick={()=>setCategory('offers')}>العروض</button>}{cats.map(c=><button className={category===c.id?'is-active':''} key={c.id} onClick={()=>setCategory(c.id)}>{c.name}</button>)}</div><div className="lx-tools"><label className="lx-search"><Search size={16}/><input placeholder="ابحثي عن قطعتك" value={search} onChange={e=>setSearch(e.target.value)} aria-label="البحث في المنتجات"/></label><select aria-label="ترتيب المنتجات" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">الأحدث</option><option value="low">السعر: الأقل أولًا</option><option value="high">السعر: الأعلى أولًا</option></select></div></div>
     {data?.mode==='setup'&&<div className="lx-demo-note">معاينة المتجر — القطع والأسعار توضيحية، وسيُتاح الطلب بعد إتمام التجهيز.</div>}
     {error&&<div role="alert" className="error">{error}<button onClick={load}>إعادة المحاولة</button></div>}
     {!data&&!error&&<div className="empty"><LoaderCircle className="spin"/> نجهّز لكِ المجموعة…</div>}
-    <div className="lx-products">{visible.map(p=><article className="lx-product" key={p.id}>
-     <div className="lx-piece"><button className={'lx-heart '+(favorites.includes(p.id)?'saved':'')} aria-label={favorites.includes(p.id)?'إزالة من المفضلة':'إضافة للمفضلة'} aria-pressed={favorites.includes(p.id)} onClick={()=>fav(p.id)}><Heart size={18}/></button><button className="lx-piece-img" onClick={()=>setDetail(p)} aria-label={'عرض تفاصيل '+p.name}><img src={p.image_url} alt={p.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src='/art/jasmine-hero.jpg'}}/></button>{p.is_demo&&<span className="lx-flag">قطعة توضيحية</span>}{p.stock<1&&<span className="lx-flag sold">غير متوفر</span>}</div>
-     <div className="lx-info"><span className="lx-cat">{cats.find(c=>c.id===p.category_id)?.name}</span><h3><button onClick={()=>setDetail(p)}>{p.name}</button></h3><div className="jasmine-prices"><span className="lx-price">{money(p.price)}</span>{p.original_price>p.price&&<><del>{money(p.original_price)}</del><span className="jasmine-discount">خصم {Math.max(1,Math.floor((p.original_price-p.price)*100/p.original_price))}%</span></>}</div><button className="lx-add" disabled={p.stock<1} onClick={()=>add(p)}><span>{p.stock<1?'نفدت الكمية':'أضيفي إلى الحقيبة'}</span><Plus size={16}/></button></div>
-    </article>)}</div>
+    {grouped?sections.filter(section=>section.items.length).map(section=><section className="jasmine-collection" key={section.id||'other'}>
+     <div className="jasmine-collection-header"><h3>{section.name}</h3>{section.items.length>4&&<button type="button" onClick={()=>section.id?selectCat(section.id):setBrowseByCategory(false)}>عرض الكل</button>}</div>
+     {renderProducts(section.items.slice(0,4))}
+    </section>):renderProducts(visible)}
     {data&&visible.length===0&&<div className="empty"><Search size={28}/><h3>قطعتك بانتظارك</h3><p>لم نجد منتجات بهذا الاختيار. جرّبي قسمًا أو كلمة أخرى.</p><button className="secondary" onClick={()=>{setSearch('');setCategory('all')}}>تصفّحي كل القطع</button></div>}
    </section>
    

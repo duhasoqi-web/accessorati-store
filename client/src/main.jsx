@@ -23,7 +23,7 @@ function App(){
  const products=data?.products||[],cats=data?.categories||[],settings=data?.settings||{};
  const entries=Object.entries(cart).map(([id,q])=>({p:products.find(p=>p.id===id),q:Number(q)})).filter(x=>x.p&&Number.isInteger(x.q)&&x.q>0&&x.q<=20);
  const count=entries.reduce((s,x)=>s+x.q,0),subtotal=entries.reduce((s,x)=>s+x.p.price*x.q,0);
- const visible=products.filter(p=>(category==='all'||category==='favorites'&&favorites.includes(p.id)||p.category_id===category)&&p.name.includes(search.trim())).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:0);
+ const visible=products.filter(p=>(category==='all'||category==='offers'&&p.original_price>p.price||category==='favorites'&&favorites.includes(p.id)||p.category_id===category)&&p.name.includes(search.trim())).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:0);
  const canOrder=data?.mode==='connected'&&settings.accepting_orders&&entries.length>0&&entries.every(x=>!x.p.is_demo&&x.p.stock>=x.q);
  function add(p){if(p.stock<1){tell('هذا المنتج غير متوفر حاليًا');return}setCart(c=>({...c,[p.id]:Math.min(Number(c[p.id]||0)+1,p.stock,20)}));tell('أُضيفت لمستك الحلوة إلى السلة')}
  function qty(id,n){setCart(c=>{const next={...c};const p=products.find(p=>p.id===id);if(n<=0)delete next[id];else next[id]=Math.min(n,20,p?.stock||20);return next})}
@@ -32,7 +32,7 @@ function App(){
  function openCart(){setDrawer(true);setSuccess(null);setError('')}
  const selectCat=id=>{setCategory(id);document.getElementById('shop')?.scrollIntoView({behavior:'smooth'})};
  return <>
-  <StoreEditorial {...{data,error:drawer?'':error,load,products,cats,settings,visible,category,selectCat,setCategory,search,setSearch,sort,setSort,favorites,fav,count,openCart,setPolicy,setDetail,add}}/>
+  <StoreEditorial {...{data,error:drawer?'':error,load,products,cats,settings,visible,category,selectCat,setCategory,search,setSearch,sort,setSort,favorites,fav,cart,count,openCart,setPolicy,setDetail,add}}/>
   {toast&&<div role="status" className="toast"><Check size={17}/>{toast}</div>}
   {drawer&&<div className="overlay" onClick={()=>{if(!busy)setDrawer(false)}}><section className="cart-drawer" role="dialog" aria-modal="true" aria-label="سلة التسوق" onClick={e=>e.stopPropagation()}><div className="drawer-title"><h2>{checkout?'تفاصيل الطلب':'سلتك الحلوة'} <small>({count})</small></h2><button className="icon" aria-label="إغلاق" onClick={()=>{if(!busy)setDrawer(false)}}><X/></button></div>
    {success?<div className="success"><Check size={42}/><h2>وصلنا طلبك، يا حلوة!</h2><p>رقم الطلب</p><strong dir="ltr">{success.id}</strong><p>المبلغ عند الاستلام: {money(success.total)}</p><p>احتفظي برقم الطلب للمتابعة مع المحل.</p><button className="primary" onClick={()=>setDrawer(false)}>كمّلي تصفّح</button></div>:entries.length===0?<div className="empty"><ShoppingBag size={40}/><h3>سلتك بتستنى لمستك</h3><p>اختاري الأشياء اللي بتحبيها من المجموعة.</p><button className="primary" onClick={()=>setDrawer(false)}>يلا نتسوّق <ArrowLeft size={16}/></button></div>:<>
