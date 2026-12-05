@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: jasmine-store
+    name: zena-store
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile

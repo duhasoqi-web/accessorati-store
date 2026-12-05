@@ -1,0 +1,14 @@
+
+:root{--cherry:#80502c;--velvet:#78482a;--wine:#663a21;--gold:#fff5d9;--gold-deep:#95603b;--ivory:#fffcf5;--ivory-2:#f8ead8;--ink:#34261c;--gold-line:#d2a57b80;--jasmine-border:#e8d9c7;--jasmine-photo:#f8f3eb}
+.editorial .lx-header{background:#fffdf9}
+.editorial .lx-brand{display:flex;justify-content:center}
+.zena-brand-logo{display:block;width:86px;height:auto}
+.editorial .lx-hero{background:#f8e8cf;border:1px solid #ead8bd}
+.editorial .lx-hero h1,.editorial .lx-hero p{color:var(--ink)}
+.editorial .lx-hero h1 span{color:#854822}
+.editorial .lx-hero-arch img{object-fit:contain;background:#fffdf8;max-height:420px;padding:clamp(12px,4vw,46px)}
+.editorial .lx-topline{background:#35554a}
+.editorial .lx-cta,.editorial .lx-add,.primary{background:#35554a;color:#fffdf6;border-color:#35554a}
+.editorial .lx-info h3 button,.editorial .lx-heading h2,.editorial .lx-price,.editorial .lx-cat,.jasmine-prices{color:var(--wine)}
+.jasmine-discount{color:#614225;background:#f7e1b6}
+.lx-footer .zena-brand-logo,.login-decoration img{background:#fffdf8;border-radius:12px}
