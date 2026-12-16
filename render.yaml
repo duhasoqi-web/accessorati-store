@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: zena-store
+    name: bmc-man
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -16,7 +16,5 @@ services:
         sync: false
       - key: Admin__UserId
         sync: false
-      - key: Admin__RequireMfa
-        value: "true"
-      - key: Zena__SupabaseUrl
+      - key: Bmc__SupabaseUrl
         sync: false

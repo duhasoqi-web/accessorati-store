@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 public sealed class Store(IConfiguration config, IHttpClientFactory factory)
 {
-    public bool Ready => Uri.TryCreate(config["Supabase:Url"], UriKind.Absolute, out var u) && u.Scheme == "https" && string.Equals(u.GetLeftPart(UriPartial.Authority), config["Zena:SupabaseUrl"]?.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(config["Supabase:ServiceKey"]);
+    public bool Ready => Uri.TryCreate(config["Supabase:Url"], UriKind.Absolute, out var u) && u.Scheme == "https" && string.Equals(u.GetLeftPart(UriPartial.Authority), config["Bmc:SupabaseUrl"]?.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(config["Supabase:ServiceKey"]);
     public async Task<JsonNode?> Send(string path, HttpMethod method, object? body = null, bool auth = false)
     {
         if (!Ready) throw new StoreException("لم يتم ربط قاعدة البيانات بعد.", 503);

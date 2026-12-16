@@ -64,7 +64,7 @@ begin
 end; $$;
 revoke execute on function public.place_order(uuid,text,text,text,text,jsonb),public.update_order_status(uuid,text) from public,anon,authenticated;
 grant execute on function public.place_order(uuid,text,text,text,text,jsonb),public.update_order_status(uuid,text) to service_role;
-insert into public.categories(id,name) select gen_random_uuid(), name from unnest(array['أكواب','أكواب للمشروبات الباردة','ديكور البيت والمطبخ','مستلزمات القهوة','صحون تقديم','فناجين القهوة','تنسيقات وهدايا','قوارير مياه','مستلزمات الضيافة']) as names(name);
-insert into public.store_settings(id,contact_phone) values(1,'+970592100984');
+insert into public.categories(id,name) select gen_random_uuid(), name from unnest(array['قمصان','بناطيل','جاكيتات','أحذية']) as names(name);
+insert into public.store_settings(id) values(1);
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('products','products',true,5000000,array['image/jpeg','image/png','image/webp']) on conflict(id) do nothing;
 commit;

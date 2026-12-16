@@ -15,7 +15,7 @@ builder.Services.AddProblemDetails();
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 6_000_000);
 builder.Services.AddAntiforgery(o => { o.HeaderName="X-CSRF-TOKEN"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict; o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always; });
 builder.Services.AddAuthentication("Admin").AddCookie("Admin", o => {
-    o.Cookie.Name="ZenaStore.Admin"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict;
+    o.Cookie.Name="BmcMan.Admin"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict;
     o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;
     o.ExpireTimeSpan=TimeSpan.FromMinutes(30); o.SlidingExpiration=false;
     o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401; return Task.CompletedTask;};
@@ -47,7 +47,9 @@ app.Use(async(c,next)=>{
     c.Response.Headers["X-Content-Type-Options"]="nosniff"; c.Response.Headers["Referrer-Policy"]="strict-origin-when-cross-origin";
     c.Response.Headers["X-Frame-Options"]="DENY";
     c.Response.Headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()";
-    c.Response.Headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+    if (c.Request.Path == "/" || c.Request.Path == "/bmc.html")
+        c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+    else c.Response.Headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     if(!app.Environment.IsDevelopment()) c.Response.Headers["Strict-Transport-Security"]="max-age=31536000";
     if(c.Request.Path.StartsWithSegments("/api")) c.Response.Headers.CacheControl="no-store";
     try { await next(); }
@@ -57,7 +59,8 @@ app.Use(async(c,next)=>{
 });
 app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization();
 app.Use(async(c,next)=>{if(c.Request.Path.StartsWithSegments("/api") && HttpMethods.IsPost(c.Request.Method)||c.Request.Path.StartsWithSegments("/api") && (HttpMethods.IsPut(c.Request.Method)||HttpMethods.IsDelete(c.Request.Method))) await c.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(c); await next();});
-app.UseDefaultFiles(); app.UseStaticFiles();
+app.UseStaticFiles();
+app.MapGet("/", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "bmc.html"), "text/html; charset=utf-8"));
 app.MapGet("/api/health",()=>Results.Ok(new {status="ok"}));
 app.MapGet("/api/csrf",(HttpContext c,IAntiforgery a)=>Results.Ok(new{token=a.GetAndStoreTokens(c).RequestToken}));
 app.MapGet("/api/catalog",async(Store s)=>{
@@ -88,8 +91,7 @@ app.MapPost("/api/admin/login",async(HttpContext c,Store s,Login input,IConfigur
         await c.SignInAsync("Admin",principal,new AuthenticationProperties{ExpiresUtc=DateTimeOffset.UtcNow.AddMinutes(3)});
         return Results.Ok(new{mfa=true});
     }
-    if(!app.Environment.IsDevelopment() && cfg["Admin:RequireMfa"]!="false") throw new StoreException("فعّل المصادقة الثنائية لحساب الإدارة قبل الدخول. راجع دليل الإعداد.",403);
-    await AuthApi.SignIn(c,id!); return Results.Ok(new{mfa=false});
+    throw new StoreException("فعّل المصادقة الثنائية لحساب الإدارة قبل الدخول. راجع دليل الإعداد.",403);
 }).AddEndpointFilter(loginGate.Filter);
 app.MapPost("/api/admin/verify",async(HttpContext c,IConfiguration cfg,MfaCode input)=>{
     if(c.User.FindFirstValue("mfa_pending")!="true") return Results.Unauthorized();
@@ -115,16 +117,16 @@ admin.MapPost("/categories",async(Store s,CategoryInput i)=>{if(string.IsNullOrW
 admin.MapPut("/categories/{id:guid}",async(Store s,Guid id,CategoryInput i)=>{if(string.IsNullOrWhiteSpace(i.Name)||i.Name.Length>60)throw new StoreException("أدخل اسم القسم.",400);return Results.Json(await s.Send("/rest/v1/categories?id=eq."+id,HttpMethod.Patch,i.Payload()));});
 admin.MapDelete("/categories/{id:guid}",async(Store s,Guid id)=>Results.Json(await s.Send("/rest/v1/categories?id=eq."+id,HttpMethod.Delete)));
 admin.MapPut("/orders/{id:guid}",async(Store s,Guid id,StatusInput i)=>{if(!new[]{"قيد التجهيز","تم الشحن","تم التسليم","ملغي"}.Contains(i.Status))throw new StoreException("حالة غير صالحة.",400);return Results.Json(await s.Send("/rest/v1/rpc/update_order_status",HttpMethod.Post,new{p_id=id,p_status=i.Status}));});
-admin.MapPut("/settings",async(Store s,SettingsInput i)=>{if(i.shipping_fee<0||i.shipping_fee>100000||i.contact_phone.Length>30||i.delivery_note.Length>300||!ValidFooter(i.footer))throw new StoreException("تحقق من الإعدادات.",400);return Results.Json(await s.Send("/rest/v1/store_settings?id=eq.1",HttpMethod.Patch,i.footer is null ? (object)new {i.shipping_fee,i.accepting_orders,i.contact_phone,i.delivery_note} : i));});
+admin.MapPut("/settings",async(Store s,SettingsInput i)=>{if(i.shipping_fee<0||i.shipping_fee>100000||i.contact_phone.Length>30||i.delivery_note.Length>300 )throw new StoreException("تحقق من قيمة التوصيل وطول رقم التواصل ونص التوصيل.",400);if(!ValidFooter(i.footer))throw new StoreException("تحقق من رابط الصورة أو إنستغرام وطول نص الإعلان والشريط.",400);return Results.Json(await s.Send("/rest/v1/store_settings?id=eq.1",HttpMethod.Patch,i.footer is null ? (object)new {i.shipping_fee,i.accepting_orders,i.contact_phone,i.delivery_note} : i));});
 admin.MapPost("/upload",async(HttpContext c,Store s)=>{var form=await c.Request.ReadFormAsync();var file=form.Files.GetFile("file")??throw new StoreException("اختر صورة.",400);return Results.Ok(new{url=await s.Upload(file)});});
-app.MapFallbackToFile("index.html");
+app.MapGet("/admin", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "index.html"), "text/html; charset=utf-8"));
 app.Run();
 
 static bool ValidFooter(Dictionary<string,string>? footer)
 {
     if (footer is null) return true;
-    string[] keys = ["tagline", "about", "contact", "delivery", "returns", "privacy", "instagram", "discovery_heading", "support_heading", "collection_label", "categories_label", "about_label", "contact_label", "delivery_label", "returns_label", "privacy_label", "credit", "credit_phone"];
-    return footer.All(entry => (keys.Contains(entry.Key) || System.Text.RegularExpressions.Regex.IsMatch(entry.Key, @"^promo_(image|title)_[1-9][0-9]*$")) && entry.Value is { Length: <= 2500 } &&
+    string[] keys = ["tagline", "ticker", "about", "contact", "delivery", "returns", "privacy", "instagram", "discovery_heading", "support_heading", "collection_label", "categories_label", "about_label", "contact_label", "delivery_label", "returns_label", "privacy_label", "credit", "credit_phone"];
+    return footer.All(entry => (keys.Contains(entry.Key) || System.Text.RegularExpressions.Regex.IsMatch(entry.Key, @"^promo_(image|title|tag|description|button|category)_[1-9][0-9]*$")) && entry.Value is { Length: <= 2500 } &&
         ((entry.Key != "instagram" && !entry.Key.StartsWith("promo_image_", StringComparison.Ordinal)) || entry.Value.Length == 0 || InputRules.IsHttps(entry.Value)));
 }
 
