@@ -133,12 +133,13 @@ td input[type=checkbox]{width:auto}
 .row input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.35em .8em}
 @media(max-width:760px){.slide{grid-template-columns:1fr;padding-top:1.5rem;align-content:center}.art{order:-1;height:150px}.art svg{width:140px}.hero{min-height:560px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slide h1 .w i{transform:none}}
-footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:100%;object-fit:contain}</style>
+footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:100%;object-fit:contain}.bmc-home-logo{display:inline-flex;align-items:center}.bmc-home-logo img{width:56px;height:56px;display:block}
+</style>
 </head>
 <body>
 
 <header>
-  <div class="logo">BMC<b>.</b>MAN</div>
+  <a class="logo bmc-home-logo" href="/" aria-label="BMC Men Wear"><img src="/art/bmc-logo.svg" width="56" height="56" alt="BMC Men Wear"></a>
   <nav>
     <button class="ic" id="bCart" aria-label="السلة">🛒<span class="cnt" id="cnt">0</span></button>
   </nav>
