@@ -15,7 +15,7 @@ builder.Services.AddProblemDetails();
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 6_000_000);
 builder.Services.AddAntiforgery(o => { o.HeaderName="X-CSRF-TOKEN"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict; o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always; });
 builder.Services.AddAuthentication("Admin").AddCookie("Admin", o => {
-    o.Cookie.Name="BmcMan.Admin"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict;
+    o.Cookie.Name="Ora.Admin"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Strict;
     o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;
     o.ExpireTimeSpan=TimeSpan.FromMinutes(30); o.SlidingExpiration=false;
     o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401; return Task.CompletedTask;};
@@ -47,7 +47,7 @@ app.Use(async(c,next)=>{
     c.Response.Headers["X-Content-Type-Options"]="nosniff"; c.Response.Headers["Referrer-Policy"]="strict-origin-when-cross-origin";
     c.Response.Headers["X-Frame-Options"]="DENY";
     c.Response.Headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()";
-    if (c.Request.Path == "/" || c.Request.Path == "/bmc.html")
+    if (c.Request.Path == "/" || c.Request.Path == "/ora.html")
         c.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     else c.Response.Headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
     if(!app.Environment.IsDevelopment()) c.Response.Headers["Strict-Transport-Security"]="max-age=31536000";
@@ -60,7 +60,7 @@ app.Use(async(c,next)=>{
 app.UseRateLimiter(); app.UseAuthentication(); app.UseAuthorization();
 app.Use(async(c,next)=>{if(c.Request.Path.StartsWithSegments("/api") && HttpMethods.IsPost(c.Request.Method)||c.Request.Path.StartsWithSegments("/api") && (HttpMethods.IsPut(c.Request.Method)||HttpMethods.IsDelete(c.Request.Method))) await c.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(c); await next();});
 app.UseStaticFiles();
-app.MapGet("/", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "bmc.html"), "text/html; charset=utf-8"));
+app.MapGet("/", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "ora.html"), "text/html; charset=utf-8"));
 app.MapGet("/api/health",()=>Results.Ok(new {status="ok"}));
 app.MapGet("/api/csrf",(HttpContext c,IAntiforgery a)=>Results.Ok(new{token=a.GetAndStoreTokens(c).RequestToken}));
 app.MapGet("/api/catalog",async(Store s)=>{

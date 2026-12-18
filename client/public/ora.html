@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BMC Man | أزياء رجالية</title>
+<title>ORA | عبايات وفساتين</title>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
@@ -133,13 +133,19 @@ td input[type=checkbox]{width:auto}
 .row input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.35em .8em}
 @media(max-width:760px){.slide{grid-template-columns:1fr;padding-top:1.5rem;align-content:center}.art{order:-1;height:150px}.art svg{width:140px}.hero{min-height:560px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slide h1 .w i{transform:none}}
-footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:100%;object-fit:contain}.bmc-home-logo{display:inline-flex;align-items:center}.bmc-home-logo img{width:56px;height:56px;display:block}
+footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:100%;object-fit:contain}.ora-home-logo{display:inline-flex;align-items:center}.ora-home-logo img{width:56px;height:56px;display:block}
+
+:root, :root[data-theme="dark"], :root[data-theme="light"]{--bg:#f9f3eb;--ink:#342424;--card:#fffaf4;--line:#ead8cc;--mut:#715b54;--brass:#e8b9a1;--pet:#542e37;--rust:#a03e57}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#f9f3eb;--ink:#342424;--card:#fffaf4;--line:#ead8cc;--mut:#715b54}}
+.slide{background:radial-gradient(ellipse at 25% 45%,#935966,#542e37 72%);color:#fff7ef}
+.slide .art .ora-profile{width:min(100%,250px);height:auto;max-height:100%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.ora-home-logo img{border-radius:50%;object-fit:cover}
 </style>
-</head>
+<link rel="icon" href="/art/ora-logo.jpg"></head>
 <body>
 
 <header>
-  <a class="logo bmc-home-logo" href="/" aria-label="BMC Men Wear"><img src="/art/bmc-logo.svg" width="56" height="56" alt="BMC Men Wear"></a>
+  <a class="logo ora-home-logo" href="/" aria-label="ORA أورا"><img src="/art/ora-logo.jpg" width="56" height="56" alt="ORA أورا"></a>
   <nav>
     <button class="ic" id="bCart" aria-label="السلة">🛒<span class="cnt" id="cnt">0</span></button>
   </nav>
@@ -148,22 +154,17 @@ footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:10
 <section class="hero" id="hero"><div id="slides"></div><div class="hctl" id="hctl"></div></section>
 
 <div class="ticker"><div id="tk"></div></div>
-<div class="flash" id="flash"></div>
+
 
 <main>
   <div class="sec-h">
-    <h2>اختيارات هالموسم</h2>
+    <h2>مجموعة العبايات والفساتين</h2>
     <div class="chips" id="chips"></div>
-    <input class="search" id="q" placeholder="دوّر على قطعة..." aria-label="بحث">
+    <input class="search" id="q" placeholder="ابحثي عن قطعة..." aria-label="بحث">
   </div>
   <div class="grid" id="grid"></div>
-  <div class="band">
-    <div><b>توصيل لكل مكان</b>الضفة والداخل بأسرع وقت</div>
-    <div><b>الدفع عند الاستلام</b>جرّب القطعة وبعدين ادفع</div>
-    <div><b>تبديل خلال 7 أيام</b>إذا المقاس ما ظبط</div>
-  </div>
 </main>
-<footer><div class="logo">BMC<b>.</b>MAN</div><a href="https://www.instagram.com/bmc.man" target="_blank" rel="noopener">تابعنا على إنستغرام @bmc.man</a><a href="/admin">إدارة المتجر</a><small dir="ltr">© 2026 DS Technologies | Developed by Duha Soqi.</small></footer>
+<footer><div class="logo">ORA</div><a href="https://www.instagram.com/ora.ps_/" target="_blank" rel="noopener">تابعينا على إنستغرام @ora.ps_</a><a href="/admin">إدارة المتجر</a><small dir="ltr">© 2026 DS Technologies | Developed by Duha Soqi.</small></footer>
 
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="السلة">
@@ -175,4 +176,4 @@ footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:10
 
 <div class="toast" id="toast"></div>
 
-<script src="/bmc.js"></script></body></html>
+<script src="/ora.js"></script></body></html>

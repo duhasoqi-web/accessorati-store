@@ -7,4 +7,4 @@ import './jasmine.css';
 import './zena.css';
 
 createRoot(document.getElementById('root')).render(<Admin />);
-import './bmc-admin.css';
+import './ora-admin.css';

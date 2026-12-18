@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bmc-man
+    name: ora-store
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -16,5 +16,5 @@ services:
         sync: false
       - key: Admin__UserId
         sync: false
-      - key: Bmc__SupabaseUrl
+      - key: Ora__SupabaseUrl
         sync: false
