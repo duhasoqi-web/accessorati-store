@@ -1,5 +1,5 @@
 const $=selector=>document.querySelector(selector);
-const featured={on:true,hue:345,tag:'عبايات وفساتين',title:'أناقة أورا لكل مناسبة',sub:'اكتشفي مجموعة العبايات والفساتين واختاري القطعة اللي بتشبهك.',cta:'تصفّحي المجموعة',cat:'الكل',image:'/art/ora-logo.jpg',profile:true};
+const featured={on:true,hue:345,tag:'عبايات وفساتين',title:'أناقة أورا لكل مناسبة',sub:'اكتشفي مجموعة العبايات والفساتين واختاري القطعة اللي بتشبهك.',cta:'تصفّحي المجموعة',cat:'الكل',profile:true};
 const S={products:[],cats:['عبايات','فساتين'],ticker:['الدفع عند الاستلام'],ads:[featured]};
 let catalogSettings={};
 const fmt=n=>new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS'}).format(n);
@@ -7,7 +7,7 @@ const dOf=p=>p.disc;
 const pr=p=>p.salePrice;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 function picture(product){
- return product.image ? '<img src="'+escapeHtml(product.image)+'" alt="'+product.name+'" loading="lazy">' : '<img src="/art/ora-logo.jpg" alt="">';
+ return product.image ? '<img src="'+escapeHtml(product.image)+'" alt="'+product.name+'" loading="lazy">' : '<span class="ora-product-placeholder" aria-hidden="true">ORA</span>';
 }
 async function loadCatalog(){
  const response=await fetch('/api/catalog');
@@ -48,7 +48,7 @@ function renderTicker(){
 }
 function renderHero(){
   const ads=S.ads.filter(a=>a.on);if(cur>=ads.length)cur=0;
-  $('#slides').innerHTML=ads.map((a,i)=>`<div class="slide ${i==cur?'on':''}" style="--h:${a.hue}"><div class="txt"><span class="tag">${a.tag}</span><h1>${a.title.split(' ').map((w,j)=>`<span class="w" style="--i:${j}"><i>${w}</i></span>`).join('')}</h1><p>${a.sub}</p><button class="btn" data-go="${a.cat}">${a.cta}</button></div><div class="art">${'<img'+(a.profile?' class="ora-profile"':'')+' src="'+a.image+'" alt="">'}</div></div>`).join('');
+  $('#slides').innerHTML=ads.map((a,i)=>`<div class="slide ${i==cur?'on':''}" style="--h:${a.hue}"><div class="txt"><span class="tag">${a.tag}</span><h1>${a.title.split(' ').map((w,j)=>`<span class="w" style="--i:${j}"><i>${w}</i></span>`).join('')}</h1><p>${a.sub}</p><button class="btn" data-go="${a.cat}">${a.cta}</button></div><div class="art">${a.profile?'<div class="ora-hero-mark" aria-hidden="true">'+`<span class="ora-mark" dir="ltr"><strong>ORA</strong><span dir="rtl">عبايات وفساتين</span></span>`+'</div>':'<img src="'+a.image+'" alt="">'}</div></div>`).join('');
   $('#hctl').innerHTML=ads.map((a,i)=>`<button class="dot ${i==cur?'on':''}" data-i="${i}" aria-label="شريحة ${i+1}"></button>`).join('');
   clearInterval(timer);if(ads.length>1)timer=setInterval(()=>{cur=(cur+1)%ads.length;renderHero()},6000);
 }
