@@ -17,6 +17,7 @@ async function loadCatalog(){
  const names=new Map(data.categories.map(c=>[c.id,escapeHtml(c.name)]));
  S.cats=names.size?[...names.values()]:['عبايات','فساتين'];
  const footer=data.settings.footer||{};
+ renderStoreInfo(footer);
  S.ticker=(footer.ticker??'الدفع عند الاستلام').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  const uploads=Object.keys(footer).filter(key=>/^promo_image_[1-9][0-9]*$/.test(key)&&footer[key])
   .map(key=>Number(key.slice('promo_image_'.length))).sort((a,b)=>a-b);
@@ -32,6 +33,33 @@ async function loadCatalog(){
   disc:p.original_price>p.price?Math.max(1,Math.round((1-p.price/p.original_price)*100)):0
  }));
  renderStore();
+}
+function renderStoreInfo(footer){
+ const entries={
+  about:footer.about,
+  delivery:['الدفع عند الاستلام.',catalogSettings.delivery_note].filter(Boolean).join('\n'),
+  returns:footer.returns,
+  privacy:footer.privacy,
+  contact:[footer.contact,catalogSettings.contact_phone].filter(Boolean).join('\n')
+ };
+ const section=$('#store-info');
+ for(const [key,value] of Object.entries(entries)){
+  const item=section.querySelector('[data-info="'+key+'"]');
+  const text=String(value??'').trim();
+  item.querySelector('p').textContent=text;
+  item.hidden=!text;
+ }
+ section.hidden=![...section.querySelectorAll('details')].some(item=>!item.hidden);
+ if(footer.instagram){
+  try{
+   const url=new URL(footer.instagram);
+   if(url.protocol==='https:'&&['instagram.com','www.instagram.com'].includes(url.hostname)){
+    const link=$('#store-instagram');
+    link.href=url.href;
+    link.textContent='تابعينا على إنستغرام';
+   }
+  }catch{}
+ }
 }
 let cart=[],cat='الكل',term='',sel={},cur=0,timer;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}

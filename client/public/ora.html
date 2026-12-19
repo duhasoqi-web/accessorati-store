@@ -142,6 +142,12 @@ footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:10
 .ora-home-logo img{border-radius:50%;object-fit:cover}
 .ora-home-logo{text-decoration:none;color:var(--ink)}
 .ora-mark{display:inline-grid;text-align:center;gap:.35rem;line-height:1}.ora-mark strong{font-family:Georgia,serif;font-weight:400;letter-spacing:.18em;font-size:2rem;padding-inline-start:.18em}.ora-mark span{font:500 .72rem/1.4 "IBM Plex Sans Arabic",sans-serif}.ora-hero-mark{border:1px solid #e8b9a18c;color:#fff7ef;border-radius:50% 50% 8px 8px;display:grid;place-items:center;width:min(90%,310px);height:min(100%,330px);padding:1rem}.ora-hero-mark .ora-mark strong{font-size:clamp(3.5rem,10vw,7rem);color:#f4cdb2}.ora-hero-mark .ora-mark span{font-size:1rem}.ora-product-placeholder{display:grid;place-items:center;width:100%;height:100%;color:var(--mut);font:400 1.5rem Georgia,serif;letter-spacing:.2em}
+
+.ora-store-info{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;align-items:start}
+.ora-store-info[hidden]{display:none}
+.ora-store-info details{border:1px solid #e8b9a166;border-radius:.55rem;padding:.55rem .75rem;color:#fff7ef}
+.ora-store-info summary{cursor:pointer;font-weight:600}
+.ora-store-info p{white-space:pre-wrap;overflow-wrap:anywhere;margin-block:.55rem .1rem}
 </style>
 <link rel="icon" href="data:,"></head>
 <body>
@@ -166,7 +172,14 @@ footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:10
   </div>
   <div class="grid" id="grid"></div>
 </main>
-<footer><div class="logo">ORA</div><a href="https://www.instagram.com/ora.ps_/" target="_blank" rel="noopener">تابعينا على إنستغرام @ora.ps_</a><a href="/admin">إدارة المتجر</a><small dir="ltr">© 2026 DS Technologies | Developed by Duha Soqi.</small></footer>
+<footer><div class="logo">ORA</div>
+<div class="ora-store-info" id="store-info" hidden>
+  <details data-info="about" hidden><summary>عن المتجر</summary><p></p></details>
+  <details data-info="delivery" hidden><summary>التوصيل والدفع</summary><p></p></details>
+  <details data-info="returns" hidden><summary>سياسة الاستبدال والإرجاع</summary><p></p></details>
+  <details data-info="privacy" hidden><summary>سياسة الخصوصية</summary><p></p></details>
+  <details data-info="contact" hidden><summary>تواصلي معنا</summary><p></p></details>
+</div><a id="store-instagram" href="https://www.instagram.com/ora.ps_/" target="_blank" rel="noopener">تابعينا على إنستغرام @ora.ps_</a><a href="/admin">إدارة المتجر</a><small dir="ltr">© 2026 DS Technologies | Developed by Duha Soqi.</small></footer>
 
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="السلة">
@@ -178,4 +191,4 @@ footer small{display:block}.slide .art img,.pic img,.th img{width:100%;height:10
 
 <div class="toast" id="toast"></div>
 
-<script src="/ora.js?v=wordmark"></script></body></html>
+<script src="/ora.js?v=store-info"></script></body></html>
